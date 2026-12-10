@@ -1,5 +1,13 @@
 def external_control():
   global _hidden_verificationVariable=0
+  set_tool_communication(False, 115200, 0, 1, 1.5, 3.5)
+  set_tool_output_mode(0)
+  set_tool_digital_output_mode(0, 1)
+  set_tool_digital_output_mode(1, 1)
+  set_tool_voltage(0)
+  set_target_payload(0.000000, [0.000000, 0.000000, 0.000000], [0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000])
+  set_safety_mode_transition_hardness(1)
+  set_tcp(p[0.0,0.0,0.0,0.0,0.0,0.0])
   set_standard_analog_input_domain(0, 1)
   set_standard_analog_input_domain(1, 1)
   set_tool_analog_input_domain(0, 1)
@@ -8,15 +16,7 @@ def external_control():
   set_analog_outputdomain(1, 0)
   set_input_actions_to_default()
   motion_version_set(2)
-  set_tcp(p[0.0,0.0,0.0,0.0,0.0,0.0])
   tool_wrench_limit_disable()
-  set_target_payload(0.000000, [0.000000, 0.000000, 0.000000], [0.000000, 0.000000, 0.000000, 0.000000, 0.000000, 0.000000])
-  set_tool_communication(False, 115200, 0, 1, 1.5, 3.5)
-  set_tool_output_mode(0)
-  set_tool_digital_output_mode(0, 1)
-  set_tool_digital_output_mode(1, 1)
-  set_tool_voltage(0)
-  set_safety_mode_transition_hardness(1)
   set_gravity([0.0, 0.0, 9.82])
   # begin: URCap Installation Node
   #   Source: Remote TCP & Toolpath, 1.7.0, Universal Robots A/S
@@ -26,25 +26,20 @@ def external_control():
   #   Source: External Control, 1.0.6, FZI Research Center for Information Technology
   #   Type: External Control
   # end: URCap Installation Node
-  step_count_15849df4_350c_4bf5_a8fe_daac2dd64596 = 0.0
-  thread Step_Counter_Thread_abd6bd98_2e06_4b52_9743_83a1a37e1a99():
+  step_count_937b64cf_1123_4920_8db4_083e2f923e44 = 0.0
+  thread Step_Counter_Thread_0644d1b2_5bca_4528_bab7_8b91e4e773fb():
     while (True):
-      step_count_15849df4_350c_4bf5_a8fe_daac2dd64596 = step_count_15849df4_350c_4bf5_a8fe_daac2dd64596 + 1.0
+      step_count_937b64cf_1123_4920_8db4_083e2f923e44 = step_count_937b64cf_1123_4920_8db4_083e2f923e44 + 1.0
       sync()
     end
   end
-  run Step_Counter_Thread_abd6bd98_2e06_4b52_9743_83a1a37e1a99()
-  global Waypoint_1_p=p[-.000000000000, -.232900000168, 1.079399999952, .000000000000, 2.221441469307, -2.221441468851]
-  global Waypoint_1_q=[0.0, -1.5707963267948966, 0.0, -1.5707963267948966, 0.0, 0.0]
+  run Step_Counter_Thread_0644d1b2_5bca_4528_bab7_8b91e4e773fb()
   while (True):
     $ 2 "Robot Program"
-    $ 3 "MoveJ"
-    $ 4 "Waypoint_1" "breakAfter"
-    movej(get_inverse_kin(Waypoint_1_p, qnear=Waypoint_1_q), a=1.3962634015954636, v=1.0471975511965976)
     # begin: URCap Program Node
     #   Source: External Control, 1.0.6, FZI Research Center for Information Technology
     #   Type: External Control
-    $ 5 "Control by 192.168.56.1"
+    $ 3 "Control by 192.168.56.1"
  # HEADER_BEGIN
  
  
