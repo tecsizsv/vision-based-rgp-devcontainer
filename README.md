@@ -1,109 +1,193 @@
 # vision-based-rgp-devcontainer
 
-DevContainer alapú fejlesztői környezet a **"Gépi látás alapú robotikai megfogási probléma vizsgálata"** című diplomamunkához, amely a BME 5G Laborjában készül.
+Devcontainer-alapú fejlesztői környezet a **Gépi látás alapú robotikai
+megfogási probléma vizsgálata** című, a BME 5G Laborjában készült
+diplomamunkához.
 
-## Projekt háttere
+A megvalósított rendszer célja a robotkar környezetében elhelyezett
+tárgyak felismerése, a lehetséges megfogási pózok meghatározása,
+valamint a tárgyak automatikus megfogása és elemelése.
 
-Az elmúlt években számos kutatás-fejlesztési projekt indult az 5. generációs mobilhálózatok (5G) területén. Ennek részeként a BME-n létrejött az **5G Labor**, ahol az egyetem hallgatói és kutatói jelentős ipari partnerekkel együttműködésben végeznek kutatásokat és fejlesztéseket.
+A rendszer az objektumdetektáláshoz YOLO modellt, a megfogási pózok
+becsléséhez a Grasp Pose Detection (GPD) algoritmust, a mozgástervezéshez
+és a végrehajtáshoz pedig a MoveIt 2 keretrendszert használja.
 
-A diplomamunka feladata az 5G Laborban található, 6 szabadságfokú (6-DoF) robotkarhoz kapcsolódik. A cél, hogy a robotkar környezetében elhelyezkedő tetszőleges objektumok esetén automatikusan meghatározásra kerüljenek a megfogási pontok. A rendszer egy kamerarendszer segítségével érzékeli az objektumok helyzetét és orientációját, majd ezek alapján számítja ki a megfelelő megfogási pontokat.
+## Hardveres környezet
 
-### A feladat az alábbiakra terjed ki
+- Universal Robots UR5e robotkar
+- OnRobot RG2 kétujjas párhuzamos megfogó
+- Intel RealSense D435i RGB-D kamera
 
-- A szakirodalomban található megfogási probléma megoldására kidolgozott módszerek vizsgálata
-- Megfogási pontokat becslő módszer implementálása **ROS2** keretrendszerben
-- A robotkar vezérlésének megvalósítása a **MoveIt** mozgástervező módszerei alapján
-- A robotkar környezetében lévő objektumok gépi látás alapú felismerése
-- Az elkészült rendszer működésének demonstrálása valós környezetben
+## Szoftveres környezet
 
-## Mérési elrendezés
+- ROS 2 Kilted Kaiju
+- MoveIt 2 és MoveItPy
+- Ultralytics YOLO
+- Grasp Pose Detection (GPD)
+- Point Cloud Library (PCL)
+- RealSense SDK és ROS 2 wrapper
+- RViz2
+- Docker és Visual Studio Code Dev Containers
 
-- **Robotkar:** Universal Robots UR5e (6-DoF)
-- **Megfogó:** OnRobot RG2 (max. nyílás: 110 mm, ujjszélesség: ~4 mm, kéz mélység: 42,6 mm)
-- **Kamera:** Intel RealSense D435, mennyezetre szerelve egy pingpongasztal fölött
-- A világ (`world`) koordináta-rendszer középpontja a pingpongasztal közepe
+## Kapcsolódó repozitóriumok
 
-## Szoftver stack
+A fejlesztői környezet létrehozásakor a szükséges repozitóriumok
+automatikusan klónozásra kerülnek a `bme-5g-dev` ágról.
 
-A DevContaineren belül a következő repository-k vannak telepítve:
+| Repozitórium                                                                                     | Szerepe                                                               |
+| ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| [dgl_ros](https://github.com/tecsizsv/dgl_ros/tree/bme-5g-dev)                                   | Objektumdetektálás, megfogásbecslés és a megfogási folyamat vezérlése |
+| [gpd](https://github.com/tecsizsv/gpd/tree/bme-5g-dev)                                           | Megfogási pózok becslése pontfelhő alapján                            |
+| [UR_OnRobot_ROS2](https://github.com/tecsizsv/UR_OnRobot_ROS2/tree/bme-5g-dev)                   | A robotkar és a megfogó integrációja, MoveIt 2 konfiguráció           |
+| [OnRobot_ROS2_Description](https://github.com/tecsizsv/OnRobot_ROS2_Description/tree/bme-5g-dev) | A megfogó robotmodellje                                               |
+| [OnRobot_ROS2_Driver](https://github.com/tecsizsv/OnRobot_ROS2_Driver/tree/bme-5g-dev)           | A megfogó vezérlése                                                   |
 
-| Repo                      | Forrás                                                                 | Szerepe                         |
-| ------------------------- | ---------------------------------------------------------------------- | ------------------------------- |
-| `realsense-ros`           | [realsenseai](https://github.com/realsenseai/realsense-ros)            | RealSense ROS2 driver           |
-| `librealsense`            | [realsenseai](https://github.com/realsenseai/librealsense)             | RealSense SDK                   |
-| `dgl_ros`                 | [tecsizsv fork](https://github.com/tecsizsv/dgl_ros) (`bme-5g-dev` ág) | GPD–ROS2 összekötő csomagok     |
-| `gpd`                     | [tecsizsv fork](https://github.com/tecsizsv/gpd) (`bme-5g-dev` ág)     | Grasp Pose Detection algoritmus |
-| `moveit_task_constructor` | [moveit](https://github.com/moveit/moveit_task_constructor)            | MoveIt mozgástervezés           |
+## A fejlesztői környezet telepítése
 
-**Egyéb komponensek:** PCL, RViz2
+### Előfeltételek
 
-**Konténerizáció:** Docker + VS Code Dev Containers, ROS2 (Humble-ről Kilted Kaiju-ra migrálva).
+- Docker
+- Visual Studio Code
+- Dev Containers bővítmény
+- NVIDIA GPU és a konténeres GPU-hozzáféréshez szükséges
+  NVIDIA Container Toolkit az alapértelmezett konfiguráció használatához
 
-## Használatba vétel
-
-1. Klónozás után nyisd meg a repót VS Code-ban, majd **Rebuild and Reopen in Container**. Ez automatikusan lefuttatja a `.devcontainer/setup.sh`-t, ami a `colcon build`-ot is elvégzi — külön build lépés normál esetben nem szükséges.
-2. Ha a setup valamiért nem futott le teljesen (pl. megszakadt a build), manuálisan is elindítható a repo gyökeréből:
-   ```bash
-   bash .devcontainer/setup.sh
-   ```
-
-## Használat
-
-### Rendszer indítása (két terminálban)
-
-**1. terminál** — a szükséges node-ok elindítása (válassz egyet):
-
-- Teljes pipeline egyszerre (kamera, RViz, a kamera és a `world` keret közötti statikus transzformáció, valamint a GPD action szerver):
-  ```bash
-  ros2 launch dgl_ros_models big_launch.py
-  ```
-- Vagy csak a GPD node önállóan, debug célra:
-  ```bash
-  ros2 run dgl_ros_models gpd --ros-args \
-    -p rc_topic0:=/camera/camera/depth/color/points \
-    -p gpd_config_path:=src/dgl_ros/dgl_ros_models/config/gpd_config.yaml
-  ```
-  *(a `gpd_config_path` a workspace gyökeréhez relatív — a saját klónod útvonalától függetlenül működik)*
-
-**2. terminál** — a megfogás-becslés action elindítása. Ezt jelenleg mindig külön kell indítani, a `big_launch` nem triggereli automatikusan:
+### A repozitórium klónozása
 
 ```bash
-ros2 action send_goal --feedback /sample_grasp_poses dgl_ros_interfaces/action/SampleGraspPoses "{action_name: 'sample_grasp_poses'}"
+git clone https://github.com/tecsizsv/vision-based-rgp-devcontainer.git
+cd vision-based-rgp-devcontainer
+code .
 ```
 
-Ennek hatására a `dgl_ros_models` csomagban lévő `gpd.cpp` kiszámítja a legjobb lehetséges megfogásokat, valamint azok pozícióját és orientációját a világ koordináta-rendszerben.
+A Visual Studio Code parancspalettáján válaszd ki a
+**Dev Containers: Rebuild and Reopen in Container** parancsot.
 
-### GPD önálló tesztelése (host gépen)
+A konténer létrehozását követően automatikusan lefut a
+`.devcontainer/setup.sh` szkript, amely klónozza a szükséges
+repozitóriumokat, telepíti a függőségeket és lefordítja a csomagokat.
+
+Szükség esetén a telepítés manuálisan is elindítható a konténeren belül,
+a munkakönyvtár gyökeréből.
 
 ```bash
-gpd/build/detect_grasps gpd/cfg/eigen_params.cfg gpd/tutorials/krylon.pcd
+bash .devcontainer/setup.sh
 ```
 
-## Hiba esetén mit lehet tenni
+A csomagok ismételt fordításához:
 
-- **`colcon build` elakad vagy furcsa hibákat dob:** töröld a build mappákat, és építsd újra tisztán:
-  ```bash
-  rm -rf build/ install/ log/
-  colcon build --symlink-install
-  ```
-- **"Library GPD not found" hiba a `dgl_ros_models` buildelésekor:** hiányzik a `sudo make install` lépés a GPD build könyvtárában — ezt pótolni kell.
-- **A devcontainer nem indul el rendesen / a setup nem futott le automatikusan:** futtasd manuálisan a `bash .devcontainer/setup.sh`-t a repo gyökeréből.
+```bash
+bash scripts/build.sh
+source install/setup.bash
+```
 
-## Eddigi eredmények
+## A rendszer konfigurálása
 
-- A DevContaineres környezet összeállítva, a szükséges függőségek rögzítve a Docker image-ben a hordozhatóság érdekében
-- `big_launch` launch file elkészült (kamera, RViz, statikus transzformáció, GPD action szerver)
-- Az action elindítására a `dgl_ros_models`-beli `gpd.cpp` kiszámítja a legjobb megfogási pontokat és azok pozícióját/orientációját a világ koordinátában
-- A host gépen futtatott GPD segítségével sikeresen behangolva a `gpd_config.yaml` paraméterei, valós és értelmes megfogási eredményekkel
+A rendszer főbb paraméterei az alábbi fájlban módosíthatók:
 
-## Továbbfejlesztési tervek / To-do
+`src/dgl_ros/dgl_ros_pipeline/config/pipeline_params.yaml`
 
-- `big_launch` kiegészítése úgy, hogy az action indítását is automatikusan elvégezze (jelenleg mindig külön terminálból kell)
-- MoveIt-alapú robotmozgás-vezérlés integrálása
-- Objektumfelismerés / szegmentáció megvalósítása
-- A GPD workspace bounding box paramétereinek felülvizsgálata/dokumentálása úgy, hogy illeszkedjenek a kamera optikai koordináta-rendszeréhez (Z előre, nem felfelé mutat) — eltérés esetén minden pont csendben kiszűrődik, és nulla megfogási jelölt születik
-- A PCL viewer containeren belüli hibájának megoldása, hogy a pontfelhő-kiértékelés ne a host gépen kelljen, hogy fusson
+| Paraméter                | Jelentés                                                              |
+| ------------------------ | --------------------------------------------------------------------- |
+| `camera_base_tf`         | A kamera helyzete és orientációja a világ-koordináta-rendszerben      |
+| `z_min`, `z_max`         | A keresési munkatér függőleges határai                                |
+| `margin`                 | A keresési munkatér vízszintes irányú kiterjesztése                   |
+| `table_pos`, `table_dim` | Az asztal helyzete és méretei                                         |
+| `lift_height`            | A tárgy elemelésének magassága                                        |
+| `run_moveit`             | A mozgástervezés és végrehajtás engedélyezése a megfogási folyamatban |
+| `use_yolo`               | A YOLO-alapú objektumdetektálás engedélyezése                         |
+| `model`                  | Az objektumdetektáláshoz használt modell                              |
+| `device`                 | Az objektumdetektáláshoz használt számítási eszköz                    |
+| `enable_file_logging`    | A mérési adatok fájlba történő naplózásának engedélyezése             |
 
----
+Az alapértelmezett objektumdetektáló modell a `yolo26m-objv1-150.pt`.
+A modellnek az Ultralytics számára elérhetőnek kell lennie.
+Szükség esetén a modellfájl elérési útja a `model` paraméterben
+adható meg.
 
-*Ez a repó a diplomamunka fejlesztői környezetét (DevContainer) tartalmazza. A szakdolgozat szövege a `vision-based-rgp` repóban készül.*
+A GPD algoritmus konfigurációs fájlja:
+
+`src/dgl_ros/dgl_ros_models/config/gpd_config.yaml`
+
+## A rendszer indítása
+
+### 1. A robotkar előkészítése
+
+Szimuláció esetén az URSim a hosztgépen, a repozitórium
+gyökérkönyvtárából indítható.
+
+```bash
+bash ursim/ursim.sh
+```
+
+A szimulált tanítópanel a terminálban megjelenő címen érhető el.
+A tanítópanelen be kell tölteni az External Control programot,
+majd inicializálni kell a robotkart.
+
+A szimulációhoz tartozó programfájl:
+
+`ursim/programs/external_control.urp`
+
+Valós robotkar használata esetén a megfelelő External Control
+programot a fizikai tanítópanelen kell előkészíteni.
+
+### 2. A robotkar és a megfogó meghajtóprogramjának indítása
+
+Az alábbi parancsokat a fejlesztői konténerben kell kiadni.
+
+**URSim használata esetén:**
+
+```bash
+ros2 launch ur_onrobot_control start_robot.launch.py \
+    ur_type:=ur5e onrobot_type:=rg2 robot_ip:=192.168.56.101 \
+    use_fake_hardware:=false use_fake_gripper:=true launch_rviz:=false
+```
+
+**Valós robotkar használata esetén:**
+
+```bash
+ros2 launch ur_onrobot_control start_robot.launch.py \
+    ur_type:=ur5e onrobot_type:=rg2 robot_ip:=<robot_ip> \
+    use_fake_hardware:=false use_fake_gripper:=false launch_rviz:=false
+```
+
+A `<robot_ip>` helyére a robotkar IP-címét kell megadni.
+
+A meghajtóprogram elindítását követően a tanítópanelen
+el kell indítani az External Control programot.
+
+### 3. A megfogási folyamat indítása
+
+A megfogási folyamat egy új terminálban indítható.
+
+**Valós kamera használata esetén:**
+
+```bash
+ros2 launch dgl_ros_pipeline grasp_cycle.launch.py
+```
+
+**Korábban rögzített rosbag visszajátszása esetén:**
+
+```bash
+ros2 launch dgl_ros_pipeline grasp_cycle.launch.py \
+    use_bag:=true rosbag:=mug_white_p2
+```
+
+A visszajátszáshoz a felvétel könyvtárát a munkakönyvtár
+`rosbags/` könyvtárában kell elhelyezni. A rosbag felvételek
+nem részei a repozitóriumnak.
+
+A launch fájl indítja el többek között az objektumdetektálásért,
+a megfogásbecslésért és a megfogási folyamat vezérléséért felelős
+ROS 2 node-okat, valamint a MoveIt 2 és az RViz2 komponenseit.
+
+Az alapértelmezett konfigurációban a `run_moveit` paraméter értéke
+`false`, így a megfogási pózok becslése a robot mozgatása nélkül
+vizsgálható. A teljes megfogási folyamat végrehajtásához a paraméter
+értékét `true`-ra kell állítani.
+
+> **Figyelem:** Valós robotkar használata előtt ellenőrizni kell
+> a kamera transzformációját, a tervezési környezetben szereplő
+> ütközési objektumokat és a robot munkaterét. A konfigurációban
+> szereplő geometriai paraméterek az alkalmazott mérési
+> elrendezéshez tartoznak.
