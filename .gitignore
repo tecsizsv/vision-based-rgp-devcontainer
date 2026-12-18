@@ -17,3 +17,10 @@ ursim/programs/*.variables
 !/rosbags/
 /rosbags/*
 !/rosbags/mug_white_p1/
+
+# Final measurement report
+!/measurements/
+/measurements/*
+!/measurements/measurement_series_20261210/
+/measurements/measurement_series_20261210/*
+!/measurements/measurement_series_20261210/report_20261210.pdf
