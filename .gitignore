@@ -11,3 +11,9 @@
 !/config.rviz
 !/ursim
 ursim/programs/*.variables
+
+# Example rosbag for testing
+!/.gitattributes
+!/rosbags/
+/rosbags/*
+!/rosbags/mug_white_p1/
